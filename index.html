@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>UoEm Student Rentals — Vibrant Edition</title>
+  <meta name="description" content="Affordable student housing for University of Embu (UoEm). Sign up to view and book rooms.">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --max-width:1120px;
+      --bg:#fbfdff;
+      --card:#ffffff;
+      --muted:#6b7280;
+      --glass: rgba(255,255,255,0.65);
+      --soft-shadow: 0 8px 24px rgba(15,23,42,0.08);
+      --accent1: #06b6d4; /* teal-ish */
+      --accent2: #06a8ff; /* blue */
+      --accent3: #ff7a59; /* orange */
+      --accent4: #9b5cf6; /* purple */
+      --success: #10b981;
+    }
+    *{box-sizing:border-box}
+    html { scroll-behavior: smooth; }
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: linear-gradient(180deg,#f6fbff 0%, #fbfdff 50%);
+      color:#0f172a;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      line-height:1.45;
+    }
+
+    /* decorative illustrated background (static SVGs) */
+    body::before{
+      content:"";
+      position:fixed; inset:0; z-index:0; pointer-events:none;
+      background-image:
+        radial-gradient(circle at 10% 10%, rgba(6,182,212,0.06) 0%, transparent 12%),
+        radial-gradient(circle at 90% 20%, rgba(154,92,246,0.04) 0%, transparent 18%),
+        linear-gradient(160deg, rgba(255,122,89,0.02) 0%, rgba(6,168,255,0.02) 100%);
+      mix-blend-mode: multiply;
+    }
+    /* soft skyline SVG at bottom-left */
+    .bg-skyline{
+      position:fixed; left:-10%; bottom:-2%; width:60%; opacity:0.08; transform:scale(1.05); z-index:0;
+      pointer-events:none;
+    }
+
+    header{position:sticky;top:0;z-index:30;background:linear-gradient(90deg,var(--accent1),var(--accent2));box-shadow:0 8px 30px rgba(2,6,23,0.12);padding:18px 12px;border-bottom:1px solid rgba(255,255,255,0.06)}
+    .container{max-width:var(--max-width);margin:0 auto;padding:0 16px;position:relative;z-index:10}
+    .header-inner{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .brand{font-family:Poppins, Inter, sans-serif;font-weight:700;color:white;font-size:1.15rem;letter-spacing:0.2px}
+    .header-links{display:flex;gap:12px;align-items:center}
+    .hlink{color:rgba(255,255,255,0.95);text-decoration:none;font-weight:600;padding:8px 12px;border-radius:10px;transition:transform .16s,opacity .16s}
+    .hlink:hover{transform:translateY(-2px);opacity:0.95}
+
+    main{max-width:var(--max-width);margin:28px auto;padding:0 16px 60px;position:relative;z-index:10}
+    .hero{display:flex;gap:18px;background:linear-gradient(180deg, rgba(255,255,255,0.75), rgba(255,255,255,0.6));backdrop-filter: blur(6px);border-radius:16px;padding:22px;box-shadow:var(--soft-shadow);align-items:center;flex-wrap:wrap}
+    .hero-left{flex:1;min-width:240px}
+    h1{font-family:Poppins, Inter, sans-serif;margin:0;font-size:1.4rem;color:#052a2a}
+    p.lead{margin:8px 0 0;color:var(--muted);font-size:0.98rem}
+
+    .filters{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+    .field{min-width:140px;flex:1}
+    input[type="text"], input[type="email"], select{padding:10px 12px;border-radius:10px;border:1px solid #e6eef2;background:linear-gradient(180deg,#fff,#fbfdff);font-size:0.95rem}
+    button.btn{padding:10px 14px;border-radius:10px;border:none;cursor:pointer;font-weight:700;color:white;box-shadow:0 6px 18px rgba(2,6,23,0.08)}
+    button.btn.book{background:linear-gradient(90deg,var(--accent1),var(--success));}
+    button.btn.detail{background:linear-gradient(90deg,var(--accent2),#60a5fa);}
+    button.btn.auth{background:linear-gradient(90deg,var(--accent3),#ff9a7a);}
+
+    .layout{display:grid;grid-template-columns:1fr 320px;gap:18px;margin-top:18px;align-items:start}
+    @media(max-width:980px){ .layout{grid-template-columns:1fr} }
+    .list{background:var(--card);padding:14px;border-radius:14px;box-shadow:var(--soft-shadow)}
+    .results-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:12px}
+    .card{border-radius:12px;overflow:hidden;background:linear-gradient(180deg,#ffffff,#fbfcff);box-shadow:0 8px 24px rgba(2,6,23,0.06);transition:transform .22s,box-shadow .22s;border:1px solid rgba(15,23,42,0.03);display:flex;flex-direction:column}
+    .card:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(2,6,23,0.08)}
+    .img{height:160px;background-size:cover;background-position:center}
+    .body{padding:12px;display:flex;flex-direction:column;gap:8px;flex:1}
+    .muted{color:var(--muted);font-size:0.92rem}
+    .price{color:var(--accent1);font-weight:800}
+    .tags{display:flex;gap:8px;flex-wrap:wrap}
+    .tag{font-size:0.8rem;padding:6px 8px;border-radius:999px;background:linear-gradient(180deg,#fff,#fbfdff);border:1px solid #eff7f7;color:var(--muted)}
+
+    .sidebar{background:linear-gradient(180deg,rgba(255,255,255,0.9),rgba(255,255,255,0.75));padding:12px;border-radius:12px;box-shadow:var(--soft-shadow)}
+    .small{font-size:0.92rem;color:var(--muted)}
+
+    footer{padding:26px 16px;text-align:center;color:var(--muted);font-size:0.95rem;margin-top:36px;background:transparent}
+
+    /* modal (glass) */
+    .modal-backdrop{position:fixed;inset:0;background:linear-gradient(180deg,rgba(3,7,18,0.45),rgba(3,7,18,0.25));display:flex;align-items:center;justify-content:center;z-index:80}
+    .modal{background:linear-gradient(180deg, rgba(255,255,255,0.85), rgba(255,255,255,0.7));backdrop-filter: blur(8px);padding:18px;border-radius:14px;max-width:900px;width:94%;max-height:92vh;overflow:auto;box-shadow:0 20px 60px rgba(2,6,23,0.25)}
+
+    .thumbs{display:flex;gap:8px;margin-top:8px;overflow:auto}
+    .thumbs img{width:96px;height:64px;object-fit:cover;border-radius:8px;cursor:pointer;border:2px solid transparent}
+    .thumbs img.active{border-color:var(--accent1)}
+
+    .detail-grid{display:grid;grid-template-columns:1fr 300px;gap:12px}
+    @media(max-width:900px){ .detail-grid{grid-template-columns:1fr} .thumbs img{width:72px;height:48px} }
+
+    /* subtle color accents per card via nth-child */
+    .results-grid .card:nth-child(6n+1) .body h3{color:var(--accent1)}
+    .results-grid .card:nth-child(6n+2) .body h3{color:var(--accent2)}
+    .results-grid .card:nth-child(6n+3) .body h3{color:var(--accent3)}
+    .results-grid .card:nth-child(6n+4) .body h3{color:var(--accent4)}
+    .results-grid .card:nth-child(6n+5) .body h3{color:#0ea5a3}
+    .results-grid .card:nth-child(6n+6) .body h3{color:#7c3aed}
+
+    /* tiny animations */
+    .fade-in{animation:fadeIn .5s ease both}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+    /* responsive tweaks */
+    @media(max-width:520px){ .hero{padding:14px} .img{height:140px} }
+
+    /* about card */
+    .about-card{background:linear-gradient(180deg,#ffffff,#fbfdff);padding:18px;border-radius:12px;box-shadow:var(--soft-shadow);margin-top:18px}
+  </style>
+</head>
+<body>
+  <!-- skyline illustration (static SVG) -->
+  <svg class="bg-skyline" viewBox="0 0 800 200" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+    <defs><linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="#06b6d4"/><stop offset="1" stop-color="#9b5cf6"/></linearGradient></defs>
+    <g transform="translate(0,20)">
+      <rect x="0" y="60" width="800" height="100" fill="url(#g1)"></rect>
+      <g fill="#fff"><rect x="20" y="40" width="18" height="60" opacity="0.05"></rect><rect x="50" y="20" width="24" height="80" opacity="0.06"></rect></g>
+    </g>
+  </svg>
+
+  <header role="banner">
+    <div class="container header-inner">
+      <div class="brand">UoEm Student Rentals</div>
+      <div class="header-links">
+        <a class="hlink" href="#" onclick="showSection('list')">Listings</a>
+        <a class="hlink" href="#" onclick="showSection('book')">My Bookings</a>
+        <a class="hlink" href="#about">About Us</a>
+        <a class="hlink" href="#" onclick="logout()" title="Sign out">Logout</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" role="main">
+    <!-- Auth hero (first) -->
+    <section id="auth" class="hero" aria-labelledby="authTitle">
+      <div class="hero-left">
+        <h1 id="authTitle">Find affordable rooms near University of Embu</h1>
+        <p class="lead">Student-focused bedsitters, single rooms, and hostels within walking distance. Sign in to view full details and book.</p>
+
+        <div class="filters" role="form" aria-label="Sign up">
+          <div class="field">
+            <label class="small">Your email</label>
+            <input id="emailInput" type="email" placeholder="you@uoem.ac.ke" aria-label="Email address">
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <button id="startBtn" class="btn auth">Get started</button>
+          </div>
+        </div>
+        <p class="small muted" style="margin-top:8px">Tip: university email helps landlords verify student status.</p>
+      </div>
+
+      <div class="hero-right">
+        <div style="padding:12px;border-radius:10px;background:linear-gradient(180deg,rgba(255,255,255,0.9),rgba(255,255,255,0.85));box-shadow:0 8px 22px rgba(2,6,23,0.06)">
+          <strong>How it works</strong>
+          <ol style="padding-left:18px;margin:8px 0 0" class="small muted">
+            <li>Sign in with email</li>
+            <li>Search & filter student-friendly listings</li>
+            <li>View details and book — saved locally (demo)</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main layout -->
+    <div class="layout" style="margin-top:20px">
+      <section class="list" id="listSection" style="display:none" aria-labelledby="listingsTitle">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+          <div>
+            <h2 id="listingsTitle">Available rentals — UoEm students</h2>
+            <div class="small muted" id="resultCount">Showing 0 listings</div>
+          </div>
+
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <select id="filterLocation" style="min-width:160px">
+              <option value="">All locations</option>
+              <option value="Madaraka">Madaraka</option>
+              <option value="Mugoiri">Mugoiri</option>
+              <option value="Kianjokoma">Kianjokoma</option>
+              <option value="CBD Embu">CBD Embu</option>
+              <option value="Kithimu">Kithimu</option>
+              <option value="Kangaru">Kangaru</option>
+              <option value="Njukiri">Njukiri</option>
+              <option value="Bagik">Bagik</option>
+              <option value="G-Town">G-Town</option>
+            </select>
+
+            <select id="filterPrice" style="min-width:160px">
+              <option value="">Any price</option>
+              <option value="0-4999">Below KES 5,000</option>
+              <option value="5000-7999">KES 5,000–7,999</option>
+              <option value="8000-11999">KES 8,000–11,999</option>
+              <option value="12000-999999">KES 12,000+</option>
+            </select>
+
+            <select id="filterType" style="min-width:160px">
+              <option value="">Any type</option>
+              <option value="Bedsitter">Bedsitter</option>
+              <option value="Single room">Single room</option>
+              <option value="Hostel bed">Hostel bed</option>
+              <option value="Shared flat">Shared flat</option>
+            </select>
+
+            <input id="filterQuery" type="text" placeholder="Search title, description or location" style="min-width:180px;padding:10px;border-radius:10px;border:1px solid #e6eef2">
+
+            <button id="btnSearch" class="btn detail">Search</button>
+            <button id="btnReset" class="btn" style="background:linear-gradient(90deg,#f59e0b,#ff7a59);">Reset</button>
+          </div>
+        </div>
+
+        <div class="results-grid fade-in" id="resultsGrid" role="list" aria-live="polite" style="margin-top:14px"></div>
+      </section>
+
+      <aside class="sidebar" id="sidebar" style="display:none">
+        <h3 style="margin:0">Quick info</h3>
+        <p class="small muted" style="margin-top:8px">Listings focus on areas within 1–4 km of the UoEm campus. Prices are per month in KES.</p>
+
+        <div style="margin-top:12px">
+          <h4 class="small">Why students like these</h4>
+          <ul style="padding-left:18px;margin:8px 0 0" class="small muted">
+            <li>Affordable shared utilities</li>
+            <li>Accessible by matatu routes</li>
+            <li>Quiet study spaces available</li>
+          </ul>
+        </div>
+
+        <div style="margin-top:14px">
+          <h4 class="small">Saved searches</h4>
+          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+            <button class="btn" style="background:linear-gradient(90deg,var(--accent1),#34d399);" onclick="preset('Madaraka','0-4999','Bedsitter')">Cheap bedsitters</button>
+            <button class="btn" style="background:linear-gradient(90deg,var(--accent2),#60a5fa);" onclick="preset('Kianjokoma','8000-11999','Single room')">Quiet singles</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- About Us section (matches site style) -->
+    <section id="about" class="about-card" aria-labelledby="aboutTitle">
+      <h3 id="aboutTitle">About Us</h3>
+      <p class="small muted" style="margin-top:8px">UoEm Student Rentals is a friendly student-focused platform connecting University of Embu students with affordable, secure, and convenient housing near campus. We gather rooms, bedsitters, and hostels across popular neighbourhoods (Kangaru, Njukiri, Bagik, G-Town, Kithimu and nearby) so students can find a place that fits their budget and study needs.</p>
+      <p class="small muted">We aim to make moving simpler — verify with a university email, browse photos and amenities, and book directly through the site.</p>
+      <p style="margin-top:10px" class="small muted">Contact: <strong>0795667752</strong> (Calls & WhatsApp) • <a href="mailto:tyronemaina8@gmail.com">tyronemaina8@gmail.com</a></p>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="container">Contact: <a href="mailto:tyronemaina8@gmail.com">tyronemaina8@gmail.com</a> • Phone: 0795667752 • Office: Near Embu Town Market</div>
+  </footer>
+
+  <!-- Details modal -->
+  <div id="detailsModal" class="modal-backdrop" style="display:none" role="dialog" aria-modal="true">
+    <div class="modal" id="detailsContent" aria-live="polite"></div>
+  </div>
+
+  <!-- Booking modal -->
+  <div id="bookingModal" class="modal-backdrop" style="display:none" role="dialog" aria-modal="true">
+    <div class="modal" id="bookingContent"></div>
+  </div>
+
+  <script>
+    // Rich listing dataset (extended — original items + new locations)
+    const APARTMENTS = [
+      { id:'uom-201', title:'Bedsitter — Madaraka (near matatu stage)', price:4200, type:'Bedsitter', location:'Madaraka', bedrooms:1, bathrooms:1, area:16, amenities:['Shared kitchen','Water'], desc:'Small bright bedsitter ideal for 1 student. Short walk to matatus.', images:['https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1200&q=60','https://images.unsplash.com/photo-1549187774-b4e9b0445b25?w=1200&q=60'] },
+      { id:'uom-202', title:'Single room (furnished) — Mugoiri', price:6500, type:'Single room', location:'Mugoiri', bedrooms:1, bathrooms:1, area:12, amenities:['Shared bathroom','Water','Security at night'], desc:'Furnished single room in a friendly student home. Utilities split.', images:['https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=1200&q=60','https://images.unsplash.com/photo-1540574163026-643ea20ade25?w=1200&q=60'] },
+      { id:'uom-203', title:'Hostel bed — Embu CBD (mixed dorm)', price:3000, type:'Hostel bed', location:'CBD Embu', bedrooms:0, bathrooms:1, area:8, amenities:['Bedding provided','Shared kitchen'], desc:'Affordable mixed dorm room with bedding included.', images:['https://images.unsplash.com/photo-1598928506311-27f4edb4a88b?w=1200&q=60'] },
+      { id:'uom-204', title:'Quiet single room with study desk — Kianjokoma', price:10000, type:'Single room', location:'Kianjokoma', bedrooms:1, bathrooms:1, area:20, amenities:['Private bathroom','Desk & chair','WiFi'], desc:'Ideal for postgrads needing study space. Desk & storage included.', images:['https://images.unsplash.com/photo-1580587771525-78b9dba3b914?w=1200&q=60','https://images.unsplash.com/photo-1505691723518-36a2c5b9de15?w=1200&q=60'] },
+      { id:'uom-205', title:'Shared flat (2 rooms) — Kithimu', price:7500, type:'Shared flat', location:'Kithimu', bedrooms:2, bathrooms:1, area:45, amenities:['Kitchen','Water','Electricity'], desc:'Two-room shared flat – split rent makes it affordable for two students.', images:['https://images.unsplash.com/photo-1572120360610-d971b9b7c0d6?w=1200&q=60'] },
+      { id:'uom-206', title:'Bedsitter near UoEm gate — Mbagathi lane', price:4800, type:'Bedsitter', location:'Madaraka', bedrooms:1, bathrooms:1, area:15, amenities:['Water','Electricity'], desc:'Compact bedsitter 10-min walk to campus gate.', images:['https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=1200&q=60'] },
+      { id:'uom-207', title:'Hostel block (female-only) — Mugoiri', price:3500, type:'Hostel bed', location:'Mugoiri', bedrooms:0, bathrooms:1, area:9, amenities:['Security','Cleaning service'], desc:'Female-only hostel block with regular cleaning.', images:['https://images.unsplash.com/photo-1542317854-9d7a5f8f2d29?w=1200&q=60'] },
+      { id:'uom-208', title:'Single room ensuite — Kianjokoma highrise', price:12000, type:'Single room', location:'Kianjokoma', bedrooms:1, bathrooms:1, area:18, amenities:['Ensuite','WiFi'], desc:'Modern single room with ensuite in secure building.', images:['https://images.unsplash.com/photo-1505691723518-36a2c5b9de15?w=1200&q=60'] },
+      { id:'uom-209', title:'Budget bedsitter — CBD backstreets', price:3900, type:'Bedsitter', location:'CBD Embu', bedrooms:1, bathrooms:1, area:14, amenities:['Shared kitchen','Water'], desc:'Simple bedsitter for students on a tight budget.', images:['https://images.unsplash.com/photo-1519710164239-da123dc03ef4?w=1200&q=60'] },
+      { id:'uom-210', title:'Shared flat (3 rooms) — Madaraka', price:9000, type:'Shared flat', location:'Madaraka', bedrooms:3, bathrooms:1, area:70, amenities:['Kitchen','Garden'], desc:'Three-room shared flat – good for groups of friends.', images:['https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=1200&q=60'] },
+      { id:'uom-211', title:'Quiet studio (compact) — Kithimu', price:8500, type:'Bedsitter', location:'Kithimu', bedrooms:1, bathrooms:1, area:20, amenities:['Desk','WiFi'], desc:'Compact studio with small kitchenette, quiet neighborhood.', images:['https://images.unsplash.com/photo-1494526585095-c41746248156?w=1200&q=60'] },
+      { id:'uom-212', title:'Hostel bed with meals — CBD Embu', price:5000, type:'Hostel bed', location:'CBD Embu', bedrooms:0, bathrooms:1, area:10, amenities:['Meals included','Bedding'], desc:'Hostel bed with breakfast and dinner provided.', images:['https://images.unsplash.com/photo-1580584121902-0c7f2a6d3c7a?w=1200&q=60'] },
+
+      // New listings around Embu University
+      { id:'uom-301', title:'Campus-style bedsitter — Kangaru', price:5200, type:'Bedsitter', location:'Kangaru', bedrooms:1, bathrooms:1, area:16, amenities:['Shared kitchen','Water'], desc:'Cozy bedsitter a short boda ride from UoEm, friendly neighbors and study corners.', images:['https://images.unsplash.com/photo-1560448090-3f3b0c4f0b35?w=1200&q=60','https://images.unsplash.com/photo-1533750349088-cd871a92f312?w=1200&q=60'] },
+      { id:'uom-302', title:'Furnished single — Njukiri', price:8000, type:'Single room', location:'Njukiri', bedrooms:1, bathrooms:1, area:14, amenities:['Desk & chair','WiFi','Private storage'], desc:'Bright single room with study desk and good natural light.', images:['https://images.unsplash.com/photo-1554995207-c18c203602cb?w=1200&q=60','https://images.unsplash.com/photo-1505691723518-36a2c5b9de15?w=1200&q=60'] },
+      { id:'uom-303', title:'Shared flat near campus — Bagik', price:6800, type:'Shared flat', location:'Bagik', bedrooms:2, bathrooms:1, area:48, amenities:['Kitchen','Water','Garden'], desc:'Two-bedroom shared flat – split utilities, calm neighborhood.', images:['https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=1200&q=60'] },
+      { id:'uom-304', title:'Female hostel (meals) — G-Town', price:4500, type:'Hostel bed', location:'G-Town', bedrooms:0, bathrooms:1, area:9, amenities:['Meals included','Security'], desc:'Female-only hostel with evening meals and quiet study area.', images:['https://images.unsplash.com/photo-1505691723518-36a2c5b9de15?w=1200&q=60'] },
+      { id:'uom-305', title:'Modern studio — Near UoEm gate', price:10000, type:'Bedsitter', location:'Near UoEm', bedrooms:1, bathrooms:1, area:22, amenities:['Ensuite','WiFi'], desc:'Modern compact studio, furnished and secure, perfect for a focused student.', images:['https://images.unsplash.com/photo-1628744871429-39c60b6e14d2?w=1200&q=60'] }
+    ];
+
+    const LS_AUTH = 'uoem_auth_v3'
+    const LS_BOOKINGS = 'uoem_bookings_v3'
+
+    // DOM
+    const authSection = document.getElementById('auth')
+    const emailInput = document.getElementById('emailInput')
+    const startBtn = document.getElementById('startBtn')
+    const listSection = document.getElementById('listSection')
+    const sidebar = document.getElementById('sidebar')
+    const resultsGrid = document.getElementById('resultsGrid')
+    const resultCount = document.getElementById('resultCount')
+    const filterLocation = document.getElementById('filterLocation')
+    const filterPrice = document.getElementById('filterPrice')
+    const filterType = document.getElementById('filterType')
+    const filterQuery = document.getElementById('filterQuery')
+    const btnSearch = document.getElementById('btnSearch')
+    const btnReset = document.getElementById('btnReset')
+    const detailsModal = document.getElementById('detailsModal')
+    const detailsContent = document.getElementById('detailsContent')
+    const bookingModal = document.getElementById('bookingModal')
+    const bookingContent = document.getElementById('bookingContent')
+
+    function currentUser(){ return JSON.parse(localStorage.getItem(LS_AUTH) || 'null') }
+    function loginDemo(email){ localStorage.setItem(LS_AUTH, JSON.stringify({email})); showMain() }
+    function logout(){ localStorage.removeItem(LS_AUTH); location.reload() }
+
+    function showMain(){ authSection.style.display='none'; listSection.style.display=''; sidebar.style.display=''; renderResults(APARTMENTS) }
+
+    function showSection(which){
+      if(which==='list'){ window.scrollTo({top: document.getElementById('listSection').offsetTop - 20, behavior:'smooth'}); if(currentUser()) showMain(); else { authSection.scrollIntoView({behavior:'smooth'});} }
+      if(which==='book'){ const user = currentUser(); if(!user){ authSection.scrollIntoView({behavior:'smooth'}); alert('Please sign in to view bookings'); return } const bookings = JSON.parse(localStorage.getItem(LS_BOOKINGS)||'[]'); if(!bookings.length){ alert('No bookings yet') } else { alert('You have '+bookings.length+' booking(s) — demo view') } }
+    }
+
+    function applyFilters(){
+      const loc = filterLocation.value; const price = filterPrice.value; const type = filterType.value; const q = (filterQuery.value||'').trim().toLowerCase();
+      const [minP,maxP] = price ? price.split('-').map(Number) : [0,9999999];
+      const filtered = APARTMENTS.filter(a=>{
+        if(loc && a.location !== loc) return false;
+        if(type && a.type !== type) return false;
+        if(a.price < minP || a.price > (isNaN(maxP)?9999999:maxP)) return false;
+        if(q && !(a.title.toLowerCase().includes(q) || a.desc.toLowerCase().includes(q) || a.location.toLowerCase().includes(q))) return false;
+        return true;
+      })
+      renderResults(filtered)
+    }
+    function resetFilters(){ filterLocation.value=''; filterPrice.value=''; filterType.value=''; filterQuery.value=''; renderResults(APARTMENTS) }
+    function preset(loc,price,type){ filterLocation.value=loc; filterPrice.value=price; filterType.value=type; applyFilters() }
+
+    function renderResults(list){
+      resultsGrid.innerHTML=''; resultCount.textContent=`Showing ${list.length} listing${list.length!==1?'s':''}`
+      if(!list.length){ resultsGrid.innerHTML='<div class="muted">No listings match your filters.</div>';return}
+      list.forEach(a=>{
+        const card=document.createElement('article'); card.className='card fade-in'; card.setAttribute('role','listitem');
+        const img=document.createElement('div'); img.className='img'; img.style.backgroundImage=`url(${a.images[0]})`;
+        const body=document.createElement('div'); body.className='body'
+        body.innerHTML=`<div><div class="muted">${a.location}</div><h3>${a.title}</h3><div class="price">KES ${a.price.toLocaleString()}</div><div class="muted">${a.type} • ${a.bedrooms? a.bedrooms+' BR':'Hostel'}</div></div>
+        <div style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:8px">
+          <div class="tags">${a.amenities.slice(0,3).map(am=>`<span class="tag">${am}</span>`).join('')}</div>
+          <div style="display:flex;gap:8px">
+            <button class="btn detail" onclick="openDetails('${a.id}')">Details</button>
+            <button class="btn book" onclick="startBooking('${a.id}')">Book</button>
+          </div>
+        </div>`
+        card.appendChild(img); card.appendChild(body); resultsGrid.appendChild(card)
+      })
+    }
+
+    function openDetails(id){
+      const a = APARTMENTS.find(x=>x.id===id); if(!a) return
+      detailsContent.innerHTML=`
+        <div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">${a.title}</h3><div><button class="btn detail" id="closeDetails">Close</button></div></div>
+        <div class="detail-grid" style="margin-top:12px">
+          <div>
+            <div style="height:340px;border-radius:10px;background-image:url('${a.images[0]}');background-size:cover;background-position:center"></div>
+            ${a.images.length>1?`<div class="thumbs">${a.images.map((im,idx)=>`<img src="${im}" data-idx="${idx}" ${idx===0?'class="active"':''} alt="photo ${idx+1}">`).join('')}</div>`:''}
+            <p class="small muted" style="margin-top:12px">${a.desc}</p>
+          </div>
+          <aside style="min-width:260px">
+            <div class="price">KES ${a.price.toLocaleString()} / month</div>
+            <div class="small muted" style="margin-top:6px">${a.location}</div>
+            <ul style="margin-top:10px;padding-left:18px" class="small muted">
+              <li>Type: ${a.type}</li>
+              <li>Bedrooms: ${a.bedrooms? a.bedrooms : 'Hostel bed'}</li>
+              <li>Amenities: ${a.amenities.join(', ')}</li>
+            </ul>
+            <div style="margin-top:14px;display:flex;gap:8px"><button class="booking-btn" onclick="startBooking('${a.id}')">Book this room</button><button class="ghost" id="closeDetails2">Close</button></div>
+          </aside>
+        </div>
+      `
+      detailsModal.style.display='flex'
+      detailsContent.querySelectorAll('.thumbs img').forEach(img=>{
+        img.addEventListener('click', ()=>{
+          detailsContent.querySelectorAll('.thumbs img').forEach(i=>i.classList.remove('active')); img.classList.add('active');
+          detailsContent.querySelector('div[style*="background-image"]').style.backgroundImage = `url('${img.src}')`
+        })
+      })
+      document.getElementById('closeDetails').addEventListener('click', ()=> detailsModal.style.display='none')
+      document.getElementById('closeDetails2').addEventListener('click', ()=> detailsModal.style.display='none')
+    }
+
+    function startBooking(id){
+      const a = APARTMENTS.find(x=>x.id===id); if(!a) return
+      if(!currentUser()){ alert('Please sign in first'); return }
+      bookingContent.innerHTML=`
+        <div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Book — ${a.title}</h3><div><button class="btn detail" id="closeBook">Close</button></div></div>
+        <form id="bookingForm" style="margin-top:12px">
+          <label class="small">From</label><input id="bookFrom" type="date" required style="width:100%;padding:8px;border-radius:8px;border:1px solid #e6eef2">
+          <label class="small" style="margin-top:8px">To</label><input id="bookTo" type="date" required style="width:100%;padding:8px;border-radius:8px;border:1px solid #e6eef2">
+          <div id="bookError" style="color:#b91c1c;margin-top:8px;display:none"></div>
+          <div style="display:flex;gap:8px;margin-top:12px;justify-content:flex-end">
+            <button type="button" class="ghost" id="cancelBook">Cancel</button>
+            <button type="submit" class="booking-btn">Confirm booking</button>
+          </div>
+        </form>
+      `
+      bookingModal.style.display='flex'
+      document.getElementById('closeBook').addEventListener('click', ()=> bookingModal.style.display='none')
+      document.getElementById('cancelBook').addEventListener('click', ()=> bookingModal.style.display='none')
+      document.getElementById('bookingForm').addEventListener('submit', (e)=>{
+        e.preventDefault(); document.getElementById('bookError').style.display='none'
+        const from = document.getElementById('bookFrom').value; const to = document.getElementById('bookTo').value
+        if(!from || !to){ showBookError('Please select dates'); return }
+        if(new Date(from) > new Date(to)){ showBookError('End date must be after start date'); return }
+        const bookings = JSON.parse(localStorage.getItem(LS_BOOKINGS) || '[]'); const user = currentUser()
+        const b = { id:'bk_'+Date.now(), aptId:a.id, title:a.title, user:user.email, from, to, price:a.price }
+        bookings.push(b); localStorage.setItem(LS_BOOKINGS, JSON.stringify(bookings))
+        bookingContent.innerHTML = `<div style="padding:12px;border-radius:8px;background:linear-gradient(90deg, rgba(16,185,129,0.12), rgba(6,182,212,0.06));color:#064e3b"><strong>Booking confirmed</strong><p style="margin:6px 0 0">${a.title}</p><p class="small muted">${from} — ${to}</p></div><div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn" id="closeConf">Close</button></div>`
+        document.getElementById('closeConf').addEventListener('click', ()=> bookingModal.style.display='none')
+      })
+      function showBookError(msg){ const el=document.getElementById('bookError'); el.textContent=msg; el.style.display='' }
+    }
+
+    // events
+    startBtn.addEventListener('click', ()=>{
+      const email = (emailInput.value||'').trim(); if(!email){ alert('Please enter email'); emailInput.focus(); return }
+      loginDemo(email)
+    })
+    btnSearch.addEventListener('click', applyFilters)
+    btnReset.addEventListener('click', resetFilters)
+
+    // initial
+    window.addEventListener('load', ()=>{ if(currentUser()){ showMain() } else { authSection.style.display=''; } })
+
+    // expose helpers
+    window._uoem = { APARTMENTS, openDetails, startBooking, renderResults, preset }
+  </script>
+</body>
+</html>
